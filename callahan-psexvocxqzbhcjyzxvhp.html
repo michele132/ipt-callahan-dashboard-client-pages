@@ -221,7 +221,7 @@ ul li.iplib-note { grid-column: 1 / -1; background: none; border: 0; padding: 0 
     </div>
     <div class="sig-tablewrap">
       <table class="sig-table" data-source="recruiting" data-row-key="key">
-        <thead><tr><th data-field="role">Role</th><th data-field="stage">Stage</th><th data-field="hire">Hire</th><th data-field="notes">Notes</th></tr></thead>
+        <thead><tr><th data-field="role">Role</th><th data-field="stage">Stage</th><th data-field="hire">Hire</th></tr></thead>
         <tbody data-draw="recruiting"></tbody>
       </table>
     </div>
@@ -738,13 +738,13 @@ dash.draw('recruiting', (tb) => {
   const r = dash.data('recruiting');
   if (r.status !== 'ok') {
     tb.replaceChildren();
-    if (r.status !== 'loading') { const tr = sigEl('tr'); const td = sigEl('td', null, 'Failed to load'); td.colSpan = 4; tr.append(td); tb.append(tr); }
+    if (r.status !== 'loading') { const tr = sigEl('tr'); const td = sigEl('td', null, 'Failed to load'); td.colSpan = 3; tr.append(td); tb.append(tr); }
     return;
   }
   const want = 'Yes';
-  const rows = r.data.filter((x) => x.active === want).sort((a, b) => Number(a.order) - Number(b.order));
+  const rows = r.data.filter((x) => x.active === want && SIG_STAGES.indexOf(x.stage) >= 0).sort((a, b) => Number(a.order) - Number(b.order));
   if (!rows.length) {
-    const tr = sigEl('tr'); const td = sigEl('td', 'sig-origin', want === 'Yes' ? "No open Callahan & Rice roles right now." : 'No inactive roles.'); td.colSpan = 4; tr.append(td);
+    const tr = sigEl('tr'); const td = sigEl('td', 'sig-origin', want === 'Yes' ? "No open Callahan & Rice roles right now." : 'No inactive roles.'); td.colSpan = 3; tr.append(td);
     tb.replaceChildren(tr);
     return;
   }
@@ -756,7 +756,6 @@ dash.draw('recruiting', (tb) => {
     st.append(sigEl('span', 'sig-stage' + (at < 0 ? '' : ' now'), at < 0 ? 'Not launched' : x.stage));
     tr.append(st);
     tr.append(sigEl('td', null, x.hire || '—'));
-    tr.append(sigEl('td', null, x.notes));
     return tr;
   }));
 });
@@ -769,7 +768,7 @@ dash.draw('tasks', (tb) => {
     return;
   }
   const want = 'Yes';
-  const SIG_TASK_OWNERS = [...new Set(r.data.map((x) => x.owner))];
+  const SIG_TASK_OWNERS = ['Landon Bentham'];
   const today = new Date().toISOString().slice(0, 10);
   const S = window.SIG;
   /* completed tasks stay visible for one week after they were checked off, then drop off; open tasks always stay */
